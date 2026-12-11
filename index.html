@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caja de Edgeworth Interactiva</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: #f8fafc; color: #0f172a; }
+    .container { max-width: 720px; margin: 0 auto; background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    h1 { font-size: 1.25rem; margin-top: 0; text-align: center; }
+    canvas { width: 100%; height: auto; border: 2px solid #1e293b; background: #fff; display: block; margin: 12px 0; border-radius: 4px; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    @media (max-width: 500px) { .controls { grid-template-columns: 1fr; } }
+    .control-group { background: #f1f5f9; padding: 10px 12px; border-radius: 8px; }
+    label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; cursor: pointer; }
+    .stats { background: #eff6ff; border-left: 4px solid #2563eb; padding: 12px; border-radius: 6px; font-size: 0.85rem; margin-top: 14px; line-height: 1.5; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; font-size: 0.8rem; margin-top: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Caja de Edgeworth y Teoremas del Bienestar</h1>
+  <canvas id="box" width="500" height="500"></canvas>
+  <div class="legend">
+    <span><i class="dot" style="background:#10b981;"></i>Curva de Contrato</span>
+    <span><i class="dot" style="background:#ef4444;"></i>Dotación Inicial (W)</span>
+    <span><i class="dot" style="background:#2563eb;"></i>Equilibrio Competitivo (E*)</span>
+    <span><i class="dot" style="background:#94a3b8;"></i>Recta Presupuestaria</span>
+  </div>
+  <div class="controls">
+    <div class="control-group">
+      <label>Dotación Inicial X<sub>A</sub>: <span id="valXa">20</span></label>
+      <input type="range" id="xa" min="5" max="95" value="20">
+    </div>
+    <div class="control-group">
+      <label>Dotación Inicial Y<sub>A</sub>: <span id="valYa">80</span></label>
+      <input type="range" id="ya" min="5" max="95" value="80">
+    </div>
+    <div class="control-group">
+      <label>Preferencia α (Consumidor A): <span id="valAlpha">0.50</span></label>
+      <input type="range" id="alpha" min="0.15" max="0.85" step="0.05" value="0.50">
+    </div>
+    <div class="control-group">
+      <label>Preferencia β (Consumidor B): <span id="valBeta">0.50</span></label>
+      <input type="range" id="beta" min="0.15" max="0.85" step="0.05" value="0.50">
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+</div>
+<script>
+  const canvas = document.getElementById('box');
+  const ctx = canvas.getContext('2d');
+  const W_TOTAL = 100, H_TOTAL = 100;
+  const inputs = ['xa', 'ya', 'alpha', 'beta'].map(id => document.getElementById(id));
+
+  function draw() {
+    const xa = parseFloat(document.getElementById('xa').value);
+    const ya = parseFloat(document.getElementById('ya').value);
+    const a = parseFloat(document.getElementById('alpha').value);
+    const b = parseFloat(document.getElementById('beta').value);
+
+    document.getElementById('valXa').textContent = xa;
+    document.getElementById('valYa').textContent = ya;
+    document.getElementById('valAlpha').textContent = a.toFixed(2);
+    document.getElementById('valBeta').textContent = b.toFixed(2);
+
+    const xb = W_TOTAL - xa, yb = H_TOTAL - ya;
+    const scale = canvas.width / 100;
+    const toPx = (x, y) => [x * scale, canvas.height - y * scale];
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 1. Curva de Contrato
+    ctx.beginPath();
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 3;
+    for (let x = 0; x <= 100; x += 1) {
+      let y = (x === 0) ? 0 : (x === 100) ? 100 : (100 * x * b * (1 - a)) / (a * (1 - b) * (100 - x) + x * b * (1 - a));
+      let [px, py] = toPx(x, y);
+      x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // 2. Equilibrio Competitivo (Normalizando Py = 1)
+    const p = (a * ya + b * yb) / ((1 - a) * xa + (1 - b) * xb);
+    const mA = p * xa + ya;
+    const xeA = (a * mA) / p;
+    const yeA = (1 - a) * mA;
+
+    // 3. Recta Presupuestaria
+    ctx.beginPath();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.5;
+    let [x0, y0] = toPx(0, mA);
+    let [x1, y1] = toPx(100, mA - p * 100);
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 4. Curvas de Indiferencia en Equilibrio
+    const uAe = Math.pow(xeA, a) * Math.pow(yeA, 1 - a);
+    const uBe = Math.pow(100 - xeA, b) * Math.pow(100 - yeA, 1 - b);
+
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+    ctx.lineWidth = 1.5;
+    for (let x = 1; x <= 100; x += 0.5) {
+      let y = Math.pow(uAe / Math.pow(x, a), 1 / (1 - a));
+      if (y <= 100) {
+        let [px, py] = toPx(x, y);
+        x === 1 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+    }
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+    for (let xb_i = 1; xb_i <= 100; xb_i += 0.5) {
+      let yb_i = Math.pow(uBe / Math.pow(xb_i, b), 1 / (1 - b));
+      if (yb_i <= 100) {
+        let [px, py] = toPx(100 - xb_i, 100 - yb_i);
+        xb_i === 1 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+    }
+    ctx.stroke();
+
+    // 5. Puntos W y E*
+    const drawPoint = (x, y, color, label) => {
+      const [px, py] = toPx(x, y);
+      ctx.beginPath();
+      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(label, px + 8, py - 8);
+    };
+    drawPoint(xa, ya, '#ef4444', `W (${xa}, ${ya})`);
+    drawPoint(xeA, yeA, '#2563eb', `E* (${xeA.toFixed(1)}, ${yeA.toFixed(1)})`);
+
+    // 6. Resultados numéricos
+    const uAw = Math.pow(xa, a) * Math.pow(ya, 1 - a);
+    const uBw = Math.pow(xb, b) * Math.pow(yb, 1 - b);
+    document.getElementById('stats').innerHTML = `
+      <strong>Precio relativo de equilibrio (P<sub>X</sub>/P<sub>Y</sub>):</strong> ${p.toFixed(2)}<br>
+      <strong>Utilidad Inicial (W):</strong> U<sub>A</sub> = ${uAw.toFixed(1)} | U<sub>B</sub> = ${uBw.toFixed(1)}<br>
+      <strong>Utilidad en Equilibrio (E*):</strong> U<sub>A</sub> = ${uAe.toFixed(1)} | U<sub>B</sub> = ${uBe.toFixed(1)}
+    `;
+  }
+  inputs.forEach(el => el.addEventListener('input', draw));
+  draw();
+</script>
+</body>
+</html>

@@ -3,39 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Caja de Edgeworth Completa (Agentes A y B)</title>
+  <title>Caja de Edgeworth y Teoremas del Bienestar</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 12px; background: #f1f5f9; color: #0f172a; }
-    .container { max-width: 780px; margin: 0 auto; background: #ffffff; padding: 18px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
-    h1 { font-size: 1.2rem; margin: 0 0 4px 0; text-align: center; }
-    .subtitle { font-size: 0.82rem; color: #475569; text-align: center; margin-bottom: 12px; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 12px; background: #f1f5f9; color: #0f172a; line-height: 1.55; }
+    .container { max-width: 820px; margin: 0 auto; background: #ffffff; padding: 18px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+    h1 { font-size: 1.25rem; margin: 0 0 4px 0; text-align: center; color: #0f172a; }
+    .subtitle { font-size: 0.84rem; color: #475569; text-align: center; margin-bottom: 14px; }
     .canvas-wrapper { position: relative; max-width: 540px; margin: 0 auto; }
     canvas { width: 100%; height: auto; display: block; background: #fff; }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 0.78rem; margin: 8px 0 14px 0; background: #f8fafc; padding: 8px; border-radius: 8px; }
-    .item { display: flex; align-items: center; gap: 4px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 0.78rem; margin: 8px 0 14px 0; background: #f8fafc; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .item { display: flex; align-items: center; gap: 5px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     .line { width: 16px; height: 3px; display: inline-block; }
     .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 540px) { .controls { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .controls { grid-template-columns: 1fr; } }
     .control-group { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 12px; border-radius: 8px; }
     .control-group.agent-a { border-left: 4px solid #2563eb; }
     .control-group.agent-b { border-left: 4px solid #d97706; }
-    label { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 600; margin-bottom: 4px; }
-    .sub-val { font-size: 0.75rem; color: #64748b; font-weight: normal; margin-top: 2px; display: block; }
+    .control-group.theorem-2 { grid-column: 1 / -1; background: #f5f3ff; border-color: #ddd6fe; border-left: 4px solid #7c3aed; }
+    label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
+    .sub-val { font-size: 0.76rem; color: #64748b; display: block; margin-top: 2px; }
     input[type="range"] { width: 100%; cursor: pointer; margin: 4px 0; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: #5b21b6; margin-bottom: 6px; cursor: pointer; }
     .grid-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    @media (max-width: 540px) { .grid-stats { grid-template-columns: 1fr; } }
-    .card { padding: 12px; border-radius: 8px; font-size: 0.82rem; line-height: 1.55; }
+    @media (max-width: 560px) { .grid-stats { grid-template-columns: 1fr; } }
+    .card { padding: 12px; border-radius: 8px; font-size: 0.83rem; }
     .card-w { background: #fef2f2; border: 1px solid #fecaca; }
+    .card-w.efficient { background: #ecfdf5; border-color: #a7f3d0; }
     .card-e { background: #eff6ff; border: 1px solid #bfdbfe; }
     .card-p { grid-column: 1 / -1; background: #ecfdf5; border: 1px solid #a7f3d0; text-align: center; font-size: 0.86rem; }
-    .card h3 { margin: 0 0 6px 0; font-size: 0.9rem; }
+    .card h3 { margin: 0 0 6px 0; font-size: 0.92rem; }
+    .math-section { margin-top: 18px; border-top: 2px solid #e2e8f0; padding-top: 16px; }
+    .math-section h2 { font-size: 1.05rem; margin: 0 0 10px 0; color: #1e293b; }
+    .step-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; font-size: 0.85rem; }
+    .step-title { font-weight: 700; color: #0f172a; margin-bottom: 4px; display: block; }
+    .formula { background: #ffffff; border-left: 3px solid #3b82f6; padding: 6px 10px; margin: 6px 0; font-family: Georgia, serif; font-size: 0.9rem; color: #1e293b; }
+    .conclusion-box { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; padding: 14px; border-radius: 8px; margin-top: 12px; font-size: 0.86rem; }
+    .glossary { background: #f1f5f9; padding: 12px; border-radius: 8px; font-size: 0.8rem; color: #334155; margin-top: 14px; }
   </style>
 </head>
 <body>
 <div class="container">
-  <h1>Caja de Edgeworth: Agentes A y B</h1>
-  <div class="subtitle">Análisis de Eficiencia de Pareto, Curva de Contrato y Teoremas del Bienestar</div>
+  <h1>Caja de Edgeworth y Teoremas del Bienestar</h1>
+  <div class="subtitle">Simulación Interactiva con Resolución Matemática Sincronizada</div>
 
   <div class="canvas-wrapper">
     <canvas id="box" width="560" height="560"></canvas>
@@ -43,33 +53,44 @@
 
   <div class="legend">
     <div class="item"><span class="line" style="background:#10b981;"></span>Curva de Contrato</div>
-    <div class="item"><span class="line" style="background:#64748b; border-top: 2px dashed #64748b; height:0;"></span>Recta Presupuestaria</div>
+    <div class="item"><span class="line" style="border-top: 2px dashed #475569;"></span>Recta Presupuestaria</div>
     <div class="item"><span class="line" style="background:#2563eb;"></span>Curvas Indif. A (U<sub>A</sub>)</div>
     <div class="item"><span class="line" style="background:#d97706;"></span>Curvas Indif. B (U<sub>B</sub>)</div>
     <div class="item"><span class="dot" style="background:#ef4444;"></span>Dotación (W)</div>
-    <div class="item"><span class="dot" style="background:#0f172a;"></span>Equilibrio (E*)</div>
+    <div class="item"><span class="dot" style="background:#0f172a;"></span>Equilibrio 1er Teorema (E*)</div>
+    <div class="item"><span class="dot" style="background:#7c3aed;"></span>Objetivo 2do Teorema (E<sub>obj</sub>)</div>
   </div>
 
   <div class="controls">
     <div class="control-group agent-a">
       <label>Dotación Inicial X<sub>A</sub>: <span id="valXa">20</span></label>
       <input type="range" id="xa" min="5" max="95" value="20">
-      <span class="sub-val">Agente B recibe automáticamente: <strong>X<sub>B</sub> = <span id="valXb">80</span></strong></span>
+      <span class="sub-val">Agente B recibe: <b>X<sub>B</sub> = <span id="valXb">80</span></b> (Total X = 100)</span>
     </div>
     <div class="control-group agent-a">
       <label>Dotación Inicial Y<sub>A</sub>: <span id="valYa">80</span></label>
       <input type="range" id="ya" min="5" max="95" value="80">
-      <span class="sub-val">Agente B recibe automáticamente: <strong>Y<sub>B</sub> = <span id="valYb">20</span></strong></span>
+      <span class="sub-val">Agente B recibe: <b>Y<sub>B</sub> = <span id="valYb">20</span></b> (Total Y = 100)</span>
     </div>
     <div class="control-group agent-a">
-      <label>Preferencia α (Agente A por X): <span id="valAlpha">0.50</span></label>
+      <label>Preferencia &alpha; (Agente A por X): <span id="valAlpha">0.50</span></label>
       <input type="range" id="alpha" min="0.15" max="0.85" step="0.05" value="0.50">
-      <span class="sub-val">Peso por Bien Y (1 - α): <strong><span id="valAlphaY">0.50</span></strong></span>
+      <span class="sub-val">Peso por Bien Y (1 &minus; &alpha;): <b><span id="valAlphaY">0.50</span></b></span>
     </div>
     <div class="control-group agent-b">
-      <label>Preferencia β (Agente B por X): <span id="valBeta">0.50</span></label>
+      <label>Preferencia &beta; (Agente B por X): <span id="valBeta">0.50</span></label>
       <input type="range" id="beta" min="0.15" max="0.85" step="0.05" value="0.50">
-      <span class="sub-val">Peso por Bien Y (1 - β): <strong><span id="valBetaY">0.50</span></strong></span>
+      <span class="sub-val">Peso por Bien Y (1 &minus; &beta;): <b><span id="valBetaY">0.50</span></b></span>
+    </div>
+    <div class="control-group theorem-2">
+      <label class="toggle-row">
+        <input type="checkbox" id="enableT2"> Activar 2do Teorema del Bienestar (Redistribución hacia Objetivo Social E<sub>obj</sub>)
+      </label>
+      <div id="t2SliderBox" style="display:none;">
+        <label>Asignación Objetivo X<sub>A</sub> sobre Curva de Contrato: <span id="valTargetX">75</span></label>
+        <input type="range" id="targetX" min="10" max="90" value="75">
+        <span class="sub-val">Punto eficiente deseado E<sub>obj</sub>: Agente A recibe (<span id="t2CoordsA">75, 75</span>) y Agente B recibe (<span id="t2CoordsB">25, 25</span>)</span>
+      </div>
     </div>
   </div>
 
@@ -78,12 +99,24 @@
     <div class="card card-w" id="initialCard"></div>
     <div class="card card-e" id="eqCard"></div>
   </div>
-</div>
 
+  <div class="math-section" id="mathNarrative"></div>
+
+  <div class="glossary">
+    <b>Glosario de Variables del Modelo:</b><br>
+    &bull; <b>X<sub>A</sub>, Y<sub>A</sub> / X<sub>B</sub>, Y<sub>B</sub>:</b> Cantidades de los bienes X e Y asignadas al Agente A y al Agente B (X<sub>A</sub> + X<sub>B</sub> = 100; Y<sub>A</sub> + Y<sub>B</sub> = 100).<br>
+    &bull; <b>&alpha;, &beta;:</b> Parámetros de preferencia Cobb-Douglas (elasticidad de utilidad respecto al bien X).<br>
+    &bull; <b>U<sub>A</sub>, U<sub>B</sub>:</b> Nivel de utilidad o bienestar alcanzado por cada consumidor.<br>
+    &bull; <b>TMS<sub>A</sub>, TMS<sub>B</sub>:</b> Tasa Marginal de Sustitución (unidades de Y que un agente cede por 1 unidad adicional de X).<br>
+    &bull; <b>P<sub>X</sub> / P<sub>Y</sub>:</b> Precio relativo de equilibrio del bien X expresado en unidades del bien Y.<br>
+    &bull; <b>W, E*, E<sub>obj</sub>:</b> Dotación inicial (W), Equilibrio competitivo (E*) y Objetivo social eficiente (E<sub>obj</sub>).
+  </div>
+</div>
 <script>
   const canvas = document.getElementById('box');
   const ctx = canvas.getContext('2d');
-  const inputs = ['xa', 'ya', 'alpha', 'beta'].map(function(id) { return document.getElementById(id); });
+  const inputs = ['xa', 'ya', 'alpha', 'beta', 'targetX'].map(function(id) { return document.getElementById(id); });
+  const enableT2 = document.getElementById('enableT2');
 
   const PAD = 48;
   const SIZE = canvas.width - PAD * 2;
@@ -91,12 +124,21 @@
     return [PAD + (x / 100) * SIZE, PAD + SIZE - (y / 100) * SIZE];
   }
 
+  function contractY(x, a, b) {
+    if (x <= 0) return 0;
+    if (x >= 100) return 100;
+    return (100 * x * b * (1 - a)) / (a * (1 - b) * (100 - x) + x * b * (1 - a));
+  }
+
   function draw() {
     const xa = parseFloat(document.getElementById('xa').value);
     const ya = parseFloat(document.getElementById('ya').value);
     const a = parseFloat(document.getElementById('alpha').value);
     const b = parseFloat(document.getElementById('beta').value);
+    const t2Active = enableT2.checked;
+    const txA = parseFloat(document.getElementById('targetX').value);
 
+    document.getElementById('t2SliderBox').style.display = t2Active ? 'block' : 'none';
     const xb = 100 - xa;
     const yb = 100 - ya;
 
@@ -163,7 +205,7 @@
     ctx.strokeStyle = '#10b981';
     ctx.lineWidth = 3.5;
     for (let x = 0; x <= 100; x += 1) {
-      let y = (x === 0) ? 0 : (x === 100) ? 100 : (100 * x * b * (1 - a)) / (a * (1 - b) * (100 - x) + x * b * (1 - a));
+      let y = contractY(x, a, b);
       let pt = toPx(x, y);
       if (x === 0) { ctx.moveTo(pt[0], pt[1]); } else { ctx.lineTo(pt[0], pt[1]); }
     }
@@ -187,10 +229,10 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    function plotIndiffA(u, dashed) {
+    function plotIndiffA(u, color, dashed) {
       ctx.beginPath();
-      ctx.strokeStyle = dashed ? 'rgba(37, 99, 235, 0.35)' : '#2563eb';
-      ctx.lineWidth = dashed ? 1.5 : 2.2;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = dashed ? 1.4 : 2.2;
       if (dashed) { ctx.setLineDash([3, 3]); }
       let started = false;
       for (let x = 0.5; x <= 100; x += 0.5) {
@@ -204,10 +246,10 @@
       ctx.setLineDash([]);
     }
 
-    function plotIndiffB(u, dashed) {
+    function plotIndiffB(u, color, dashed) {
       ctx.beginPath();
-      ctx.strokeStyle = dashed ? 'rgba(217, 119, 6, 0.35)' : '#d97706';
-      ctx.lineWidth = dashed ? 1.5 : 2.2;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = dashed ? 1.4 : 2.2;
       if (dashed) { ctx.setLineDash([3, 3]); }
       let started = false;
       for (let xb_i = 0.5; xb_i <= 100; xb_i += 0.5) {
@@ -220,16 +262,44 @@
       ctx.stroke();
       ctx.setLineDash([]);
     }
-
     const uAw = Math.pow(xa, a) * Math.pow(ya, 1 - a);
     const uBw = Math.pow(xb, b) * Math.pow(yb, 1 - b);
     const uAe = Math.pow(xeA, a) * Math.pow(yeA, 1 - a);
     const uBe = Math.pow(xeB, b) * Math.pow(yeB, 1 - b);
 
-    plotIndiffA(uAw, true);
-    plotIndiffB(uBw, true);
-    plotIndiffA(uAe, false);
-    plotIndiffB(uBe, false);
+    plotIndiffA(uAw, 'rgba(37, 99, 235, 0.35)', true);
+    plotIndiffB(uBw, 'rgba(217, 119, 6, 0.35)', true);
+    plotIndiffA(uAe, '#2563eb', false);
+    plotIndiffB(uBe, '#d97706', false);
+
+    const tyA = contractY(txA, a, b);
+    const txB = 100 - txA;
+    const tyB = 100 - tyA;
+    document.getElementById('valTargetX').textContent = txA.toFixed(0);
+    document.getElementById('t2CoordsA').textContent = txA.toFixed(1) + ', ' + tyA.toFixed(1);
+    document.getElementById('t2CoordsB').textContent = txB.toFixed(1) + ', ' + tyB.toFixed(1);
+
+    const p2 = (a / (1 - a)) * (tyA / txA);
+    const mA2 = p2 * txA + tyA;
+    const transferA = mA2 - (p2 * xa + ya);
+
+    if (t2Active) {
+      ctx.beginPath();
+      ctx.strokeStyle = '#7c3aed';
+      ctx.setLineDash([5, 3]);
+      ctx.lineWidth = 2;
+      let t0 = toPx(0, mA2);
+      let t1 = toPx(100, mA2 - p2 * 100);
+      ctx.moveTo(t0[0], t0[1]);
+      ctx.lineTo(t1[0], t1[1]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const uAt2 = Math.pow(txA, a) * Math.pow(tyA, 1 - a);
+      const uBt2 = Math.pow(txB, b) * Math.pow(tyB, 1 - b);
+      plotIndiffA(uAt2, 'rgba(124, 58, 237, 0.7)', false);
+      plotIndiffB(uBt2, 'rgba(124, 58, 237, 0.7)', false);
+    }
 
     function drawPoint(x, y, color, label) {
       const pt = toPx(x, y);
@@ -251,30 +321,75 @@
 
     drawPoint(xa, ya, '#ef4444', 'W');
     drawPoint(xeA, yeA, '#0f172a', 'E*');
+    if (t2Active) { drawPoint(txA, tyA, '#7c3aed', 'E_obj'); }
     ctx.restore();
 
-    const rmsAw = (a / (1 - a)) * (ya / xa);
-    const rmsBw = (b / (1 - b)) * (yb / xb);
-    const rmsAe = (a / (1 - a)) * (yeA / xeA);
-    const rmsBe = (b / (1 - b)) * (yeB / xeB);
+    const tmsAw = (a / (1 - a)) * (ya / xa);
+    const tmsBw = (b / (1 - b)) * (yb / xb);
+    const tmsAe = (a / (1 - a)) * (yeA / xeA);
+    const tmsBe = (b / (1 - b)) * (yeB / xeB);
+
+    const isEfficientW = Math.abs(tmsAw - tmsBw) < 0.05;
+    const initCard = document.getElementById('initialCard');
+    initCard.className = isEfficientW ? 'card card-w efficient' : 'card card-w';
 
     document.getElementById('priceCard').innerHTML =
-      '<b>Precio Relativo de Equilibrio:</b> P<sub>X</sub> / P<sub>Y</sub> = <b>' + p.toFixed(2) + '</b> &nbsp;|&nbsp; ' +
+      '<b>Precio Relativo de Equilibrio (1er Teorema):</b> P<sub>X</sub> / P<sub>Y</sub> = <b>' + p.toFixed(2) + '</b> &nbsp;|&nbsp; ' +
       '<b>Inverso:</b> P<sub>Y</sub> / P<sub>X</sub> = <b>' + (1 / p).toFixed(2) + '</b><br>' +
-      '<span style="font-size:0.78rem; color:#065f46;">(En equilibrio E*, la pendiente de la recta presupuestaria iguala ambas tasas marginales: RMS<sub>A</sub> = RMS<sub>B</sub> = P<sub>X</sub>/P<sub>Y</sub>)</span>';
+      '<span style="font-size:0.78rem; color:#065f46;">Condición de tangencia en E*: TMS<sub>A</sub> = TMS<sub>B</sub> = P<sub>X</sub>/P<sub>Y</sub></span>';
 
-    document.getElementById('initialCard').innerHTML =
-      '<h3>Dotación Inicial (W) — <i>Ineficiente</i></h3>' +
-      '<b>Agente A:</b> (' + xa + ', ' + ya + ') &rarr; U<sub>A</sub> = <b>' + uAw.toFixed(1) + '</b> | RMS<sub>A</sub> = <b>' + rmsAw.toFixed(2) + '</b><br>' +
-      '<b>Agente B:</b> (' + xb + ', ' + yb + ') &rarr; U<sub>B</sub> = <b>' + uBw.toFixed(1) + '</b> | RMS<sub>B</sub> = <b>' + rmsBw.toFixed(2) + '</b>';
+    initCard.innerHTML =
+      '<h3>Dotación Inicial (W) — <i>' + (isEfficientW ? '¡Pareto Eficiente!' : 'Ineficiente') + '</i></h3>' +
+      '<b>Agente A:</b> (' + xa + ', ' + ya + ') &rarr; U<sub>A</sub> = <b>' + uAw.toFixed(1) + '</b> | TMS<sub>A</sub> = <b>' + tmsAw.toFixed(2) + '</b><br>' +
+      '<b>Agente B:</b> (' + xb + ', ' + yb + ') &rarr; U<sub>B</sub> = <b>' + uBw.toFixed(1) + '</b> | TMS<sub>B</sub> = <b>' + tmsBw.toFixed(2) + '</b>';
 
     document.getElementById('eqCard').innerHTML =
       '<h3>Equilibrio Competitivo (E*) — <i>Pareto Eficiente</i></h3>' +
-      '<b>Agente A:</b> (' + xeA.toFixed(1) + ', ' + yeA.toFixed(1) + ') &rarr; U<sub>A</sub> = <b>' + uAe.toFixed(1) + '</b> | RMS<sub>A</sub> = <b>' + rmsAe.toFixed(2) + '</b><br>' +
-      '<b>Agente B:</b> (' + xeB.toFixed(1) + ', ' + yeB.toFixed(1) + ') &rarr; U<sub>B</sub> = <b>' + uBe.toFixed(1) + '</b> | RMS<sub>B</sub> = <b>' + rmsBe.toFixed(2) + '</b>';
+      '<b>Agente A:</b> (' + xeA.toFixed(1) + ', ' + yeA.toFixed(1) + ') &rarr; U<sub>A</sub> = <b>' + uAe.toFixed(1) + '</b> | TMS<sub>A</sub> = <b>' + tmsAe.toFixed(2) + '</b><br>' +
+      '<b>Agente B:</b> (' + xeB.toFixed(1) + ', ' + yeB.toFixed(1) + ') &rarr; U<sub>B</sub> = <b>' + uBe.toFixed(1) + '</b> | TMS<sub>B</sub> = <b>' + tmsBe.toFixed(2) + '</b>';
+
+    const t2Block = t2Active ? (
+      '<div class="step-box" style="border-left:4px solid #7c3aed;">' +
+      '<span class="step-title">Paso 3: Redistribución y Segundo Teorema del Bienestar (Objetivo E<sub>obj</sub>)</span>' +
+      'Se desea alcanzar la asignación eficiente <b>E<sub>obj</sub> = (' + txA.toFixed(1) + ', ' + tyA.toFixed(1) + ')</b> para A y <b>(' + txB.toFixed(1) + ', ' + tyB.toFixed(1) + ')</b> para B.' +
+      '<div class="formula">Precio relativo de apoyo: P<sub>X</sub> / P<sub>Y</sub> = TMS<sub>A</sub>(E<sub>obj</sub>) = TMS<sub>B</sub>(E<sub>obj</sub>) = <b>' + p2.toFixed(2) + '</b></div>' +
+      'Para que el mercado alcance E<sub>obj</sub> libremente, el planificador aplica una <b>transferencia de suma fija</b> de <b>' + Math.abs(transferA).toFixed(1) + ' unidades de ingreso</b> ' +
+      (transferA >= 0 ? 'desde el Agente B hacia el Agente A' : 'desde el Agente A hacia el Agente B') + ' antes de abrir el intercambio.' +
+      '</div>'
+    ) : '';
+
+    const conclusionHTML = t2Active ? (
+      '<b>Explicación del Segundo Teorema del Bienestar:</b> Establece que <i>cualquier</i> asignación eficiente en el sentido de Pareto (como E<sub>obj</sub>) puede sostenerse como un equilibrio competitivo mediante una redistribución adecuada de las dotaciones iniciales.<br><br>' +
+      '<b>Conclusión del ejercicio:</b> Aunque el mercado por sí solo llevaría de W a E* = (' + xeA.toFixed(1) + ', ' + yeA.toFixed(1) + '), mediante una transferencia de suma fija de <b>' + Math.abs(transferA).toFixed(1) + '</b> unidades y a un precio relativo de <b>' + p2.toFixed(2) + '</b>, el libre intercambio alcanza exactamente el objetivo social <b>E<sub>obj</sub> = (' + txA.toFixed(1) + ', ' + tyA.toFixed(1) + ')</b> sin sacrificar eficiencia.'
+    ) : (
+      '<b>Explicación del Primer Teorema del Bienestar:</b> Establece que todo equilibrio competitivo (walrasiano) en mercados completos y sin externalidades es <b>eficiente en el sentido de Pareto</b> (formalización de la "mano invisible").<br><br>' +
+      '<b>Conclusión del ejercicio:</b> ' + (isEfficientW
+        ? 'La dotación inicial W ya se encuentra sobre la Curva de Contrato (TMS<sub>A</sub> = TMS<sub>B</sub> = ' + tmsAw.toFixed(2) + '), por lo que ya es Pareto eficiente y no requiere intercambio adicional.'
+        : 'Partiendo de una dotación inicial ineficiente W = (' + xa + ', ' + ya + ') donde TMS<sub>A</sub> (' + tmsAw.toFixed(2) + ') &ne; TMS<sub>B</sub> (' + tmsBw.toFixed(2) + '), el libre intercambio al precio relativo P<sub>X</sub>/P<sub>Y</sub> = <b>' + p.toFixed(2) + '</b> conduce al equilibrio <b>E* = (' + xeA.toFixed(1) + ', ' + yeA.toFixed(1) + ')</b>. Ambos agentes incrementan su bienestar (U<sub>A</sub> pasa de ' + uAw.toFixed(1) + ' a ' + uAe.toFixed(1) + ' y U<sub>B</sub> de ' + uBw.toFixed(1) + ' a ' + uBe.toFixed(1) + ') y alcanzan un óptimo de Pareto sobre la Curva de Contrato.')
+    );
+
+    document.getElementById('mathNarrative').innerHTML =
+      '<h2>Desarrollo Matemático del Problema (En Vivo)</h2>' +
+      '<div class="step-box"><span class="step-title">Planteamiento del Problema</span>' +
+      'Considere una economía de intercambio puro con dos consumidores (A y B) y dos bienes (X e Y) con dotación total fija de 100 unidades de cada bien. ' +
+      'El Agente A posee una dotación inicial <b>W<sub>A</sub> = (' + xa + ', ' + ya + ')</b> y preferencias <b>U<sub>A</sub> = X<sub>A</sub><sup>' + a.toFixed(2) + '</sup> &middot; Y<sub>A</sub><sup>' + (1 - a).toFixed(2) + '</sup></b>. ' +
+      'El Agente B posee <b>W<sub>B</sub> = (' + xb + ', ' + yb + ')</b> y preferencias <b>U<sub>B</sub> = X<sub>B</sub><sup>' + b.toFixed(2) + '</sup> &middot; Y<sub>B</sub><sup>' + (1 - b).toFixed(2) + '</sup></b>.</div>' +
+      '<div class="step-box"><span class="step-title">Paso 1: Condición de Eficiencia de Pareto y Curva de Contrato</span>' +
+      'La eficiencia requiere igualar las Tasas Marginales de Sustitución (TMS<sub>A</sub> = TMS<sub>B</sub>):' +
+      '<div class="formula">TMS<sub>A</sub> = (' + a.toFixed(2) + ' / ' + (1 - a).toFixed(2) + ') &middot; (Y<sub>A</sub> / X<sub>A</sub>) &nbsp;=&nbsp; TMS<sub>B</sub> = (' + b.toFixed(2) + ' / ' + (1 - b).toFixed(2) + ') &middot; (Y<sub>B</sub> / X<sub>B</sub>)</div>' +
+      'Evaluando en la dotación inicial W: <b>TMS<sub>A</sub> = ' + tmsAw.toFixed(2) + '</b> y <b>TMS<sub>B</sub> = ' + tmsBw.toFixed(2) + '</b>. ' +
+      (isEfficientW ? 'Como son iguales, W ya es eficiente.' : 'Como son distintas, existe margen para el intercambio mutuamente beneficioso.') + '</div>' +
+      '<div class="step-box"><span class="step-title">Paso 2: Equilibrio Competitivo Walrasiano (Primer Teorema)</span>' +
+      'Normalizando P<sub>Y</sub> = 1, el vaciado de mercado determina el precio relativo <b>P<sub>X</sub> / P<sub>Y</sub> = ' + p.toFixed(2) + '</b>. ' +
+      'Con este precio, el ingreso de A es M<sub>A</sub> = ' + p.toFixed(2) + '(' + xa + ') + ' + ya + ' = <b>' + mA.toFixed(1) + '</b>:' +
+      '<div class="formula">X<sub>A</sub>* = (' + a.toFixed(2) + ' &middot; ' + mA.toFixed(1) + ') / ' + p.toFixed(2) + ' = <b>' + xeA.toFixed(1) + '</b> &nbsp;|&nbsp; Y<sub>A</sub>* = ' + (1 - a).toFixed(2) + ' &middot; ' + mA.toFixed(1) + ' = <b>' + yeA.toFixed(1) + '</b></div>' +
+      'Por diferencia, el Agente B demanda <b>X<sub>B</sub>* = ' + xeB.toFixed(1) + '</b> y <b>Y<sub>B</sub>* = ' + yeB.toFixed(1) + '</b>, cumpliéndose TMS<sub>A</sub> = TMS<sub>B</sub> = <b>' + tmsAe.toFixed(2) + '</b>.</div>' +
+      t2Block +
+      '<div class="conclusion-box">' + conclusionHTML + '</div>';
   }
 
   inputs.forEach(function(el) { el.addEventListener('input', draw); });
+  enableT2.addEventListener('change', draw);
   draw();
 </script>
 </body>

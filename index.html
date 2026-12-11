@@ -3,57 +3,93 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Caja de Edgeworth Interactiva</title>
+  <title>Caja de Edgeworth Completa (Agentes A y B)</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: #f8fafc; color: #0f172a; }
-    .container { max-width: 720px; margin: 0 auto; background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
-    h1 { font-size: 1.25rem; margin-top: 0; text-align: center; }
-    canvas { width: 100%; height: auto; border: 2px solid #1e293b; background: #fff; display: block; margin: 12px 0; border-radius: 4px; }
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-    @media (max-width: 500px) { .controls { grid-template-columns: 1fr; } }
-    .control-group { background: #f1f5f9; padding: 10px 12px; border-radius: 8px; }
-    label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
-    input[type="range"] { width: 100%; cursor: pointer; }
-    .stats { background: #eff6ff; border-left: 4px solid #2563eb; padding: 12px; border-radius: 6px; font-size: 0.85rem; margin-top: 14px; line-height: 1.5; }
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; font-size: 0.8rem; margin-top: 8px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 12px; background: #f1f5f9; color: #0f172a; }
+    .container { max-width: 780px; margin: 0 auto; background: #ffffff; padding: 18px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    h1 { font-size: 1.2rem; margin: 0 0 4px 0; text-align: center; }
+    .subtitle { font-size: 0.82rem; color: #475569; text-align: center; margin-bottom: 12px; }
+    .canvas-wrapper { position: relative; max-width: 540px; margin: 0 auto; }
+    canvas { width: 100%; height: auto; display: block; background: #fff; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 0.78rem; margin: 8px 0 14px 0; background: #f8fafc; padding: 8px; border-radius: 8px; }
+    .item { display: flex; align-items: center; gap: 4px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .line { width: 16px; height: 3px; display: inline-block; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 540px) { .controls { grid-template-columns: 1fr; } }
+    .control-group { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 12px; border-radius: 8px; }
+    .control-group.agent-a { border-left: 4px solid #2563eb; }
+    .control-group.agent-b { border-left: 4px solid #d97706; }
+    label { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 600; margin-bottom: 4px; }
+    .sub-val { font-size: 0.75rem; color: #64748b; font-weight: normal; margin-top: 2px; display: block; }
+    input[type="range"] { width: 100%; cursor: pointer; margin: 4px 0; }
+    .grid-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    @media (max-width: 540px) { .grid-stats { grid-template-columns: 1fr; } }
+    .card { padding: 12px; border-radius: 8px; font-size: 0.82rem; line-height: 1.55; }
+    .card-w { background: #fef2f2; border: 1px solid #fecaca; }
+    .card-e { background: #eff6ff; border: 1px solid #bfdbfe; }
+    .card-p { grid-column: 1 / -1; background: #ecfdf5; border: 1px solid #a7f3d0; text-align: center; font-size: 0.86rem; }
+    .card h3 { margin: 0 0 6px 0; font-size: 0.9rem; }
   </style>
 </head>
 <body>
 <div class="container">
-  <h1>Caja de Edgeworth y Teoremas del Bienestar</h1>
-  <canvas id="box" width="500" height="500"></canvas>
-  <div class="legend">
-    <span><i class="dot" style="background:#10b981;"></i>Curva de Contrato</span>
-    <span><i class="dot" style="background:#ef4444;"></i>Dotación Inicial (W)</span>
-    <span><i class="dot" style="background:#2563eb;"></i>Equilibrio Competitivo (E*)</span>
-    <span><i class="dot" style="background:#94a3b8;"></i>Recta Presupuestaria</span>
+  <h1>Caja de Edgeworth: Agentes A y B</h1>
+  <div class="subtitle">Análisis de Eficiencia de Pareto, Curva de Contrato y Teoremas del Bienestar</div>
+
+  <div class="canvas-wrapper">
+    <canvas id="box" width="560" height="560"></canvas>
   </div>
+
+  <div class="legend">
+    <div class="item"><span class="line" style="background:#10b981;"></span>Curva de Contrato</div>
+    <div class="item"><span class="line" style="background:#64748b; border-top: 2px dashed #64748b; height:0;"></span>Recta Presupuestaria</div>
+    <div class="item"><span class="line" style="background:#2563eb;"></span>Curvas Indif. A (U<sub>A</sub>)</div>
+    <div class="item"><span class="line" style="background:#d97706;"></span>Curvas Indif. B (U<sub>B</sub>)</div>
+    <div class="item"><span class="dot" style="background:#ef4444;"></span>Dotación (W)</div>
+    <div class="item"><span class="dot" style="background:#0f172a;"></span>Equilibrio (E*)</div>
+  </div>
+
   <div class="controls">
-    <div class="control-group">
+    <div class="control-group agent-a">
       <label>Dotación Inicial X<sub>A</sub>: <span id="valXa">20</span></label>
       <input type="range" id="xa" min="5" max="95" value="20">
+      <span class="sub-val">Agente B recibe automáticamente: <strong>X<sub>B</sub> = <span id="valXb">80</span></strong></span>
     </div>
-    <div class="control-group">
+    <div class="control-group agent-a">
       <label>Dotación Inicial Y<sub>A</sub>: <span id="valYa">80</span></label>
       <input type="range" id="ya" min="5" max="95" value="80">
+      <span class="sub-val">Agente B recibe automáticamente: <strong>Y<sub>B</sub> = <span id="valYb">20</span></strong></span>
     </div>
-    <div class="control-group">
-      <label>Preferencia α (Consumidor A): <span id="valAlpha">0.50</span></label>
+    <div class="control-group agent-a">
+      <label>Preferencia α (Agente A por X): <span id="valAlpha">0.50</span></label>
       <input type="range" id="alpha" min="0.15" max="0.85" step="0.05" value="0.50">
+      <span class="sub-val">Peso por Bien Y (1 - α): <strong><span id="valAlphaY">0.50</span></strong></span>
     </div>
-    <div class="control-group">
-      <label>Preferencia β (Consumidor B): <span id="valBeta">0.50</span></label>
+    <div class="control-group agent-b">
+      <label>Preferencia β (Agente B por X): <span id="valBeta">0.50</span></label>
       <input type="range" id="beta" min="0.15" max="0.85" step="0.05" value="0.50">
+      <span class="sub-val">Peso por Bien Y (1 - β): <strong><span id="valBetaY">0.50</span></strong></span>
     </div>
   </div>
-  <div class="stats" id="stats"></div>
+
+  <div class="grid-stats">
+    <div class="card card-p" id="priceCard"></div>
+    <div class="card card-w" id="initialCard"></div>
+    <div class="card card-e" id="eqCard"></div>
+  </div>
 </div>
+
 <script>
   const canvas = document.getElementById('box');
   const ctx = canvas.getContext('2d');
-  const W_TOTAL = 100, H_TOTAL = 100;
-  const inputs = ['xa', 'ya', 'alpha', 'beta'].map(id => document.getElementById(id));
+  const inputs = ['xa', 'ya', 'alpha', 'beta'].map(function(id) { return document.getElementById(id); });
+
+  const PAD = 48;
+  const SIZE = canvas.width - PAD * 2;
+  function toPx(x, y) {
+    return [PAD + (x / 100) * SIZE, PAD + SIZE - (y / 100) * SIZE];
+  }
 
   function draw() {
     const xa = parseFloat(document.getElementById('xa').value);
@@ -61,97 +97,184 @@
     const a = parseFloat(document.getElementById('alpha').value);
     const b = parseFloat(document.getElementById('beta').value);
 
-    document.getElementById('valXa').textContent = xa;
-    document.getElementById('valYa').textContent = ya;
-    document.getElementById('valAlpha').textContent = a.toFixed(2);
-    document.getElementById('valBeta').textContent = b.toFixed(2);
+    const xb = 100 - xa;
+    const yb = 100 - ya;
 
-    const xb = W_TOTAL - xa, yb = H_TOTAL - ya;
-    const scale = canvas.width / 100;
-    const toPx = (x, y) => [x * scale, canvas.height - y * scale];
+    document.getElementById('valXa').textContent = xa;
+    document.getElementById('valXb').textContent = xb;
+    document.getElementById('valYa').textContent = ya;
+    document.getElementById('valYb').textContent = yb;
+    document.getElementById('valAlpha').textContent = a.toFixed(2);
+    document.getElementById('valAlphaY').textContent = (1 - a).toFixed(2);
+    document.getElementById('valBeta').textContent = b.toFixed(2);
+    document.getElementById('valBetaY').textContent = (1 - b).toFixed(2);
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // 1. Curva de Contrato
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    for (let i = 10; i < 100; i += 10) {
+      let pt = toPx(i, i);
+      ctx.beginPath(); ctx.moveTo(pt[0], PAD); ctx.lineTo(pt[0], PAD + SIZE); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(PAD, pt[1]); ctx.lineTo(PAD + SIZE, pt[1]); ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(PAD, PAD); ctx.lineTo(PAD, PAD + SIZE); ctx.lineTo(PAD + SIZE, PAD + SIZE);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(PAD, PAD); ctx.lineTo(PAD + SIZE, PAD); ctx.lineTo(PAD + SIZE, PAD + SIZE);
+    ctx.stroke();
+
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.fillStyle = '#2563eb';
+    ctx.textAlign = 'left';
+    ctx.fillText('Origen A (0,0)', PAD - 10, PAD + SIZE + 34);
+    ctx.textAlign = 'center';
+    ctx.fillText('Bien X_A →', PAD + SIZE / 2, PAD + SIZE + 22);
+    ctx.save();
+    ctx.translate(PAD - 24, PAD + SIZE / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Bien Y_A →', 0, 0);
+    ctx.restore();
+
+    ctx.fillStyle = '#d97706';
+    ctx.textAlign = 'right';
+    ctx.fillText('Origen B (0,0)', PAD + SIZE + 10, PAD - 24);
+    ctx.textAlign = 'center';
+    ctx.fillText('← Bien X_B', PAD + SIZE / 2, PAD - 14);
+    ctx.save();
+    ctx.translate(PAD + SIZE + 24, PAD + SIZE / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.fillText('← Bien Y_B', 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(PAD, PAD, SIZE, SIZE);
+    ctx.clip();
+
     ctx.beginPath();
     ctx.strokeStyle = '#10b981';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
     for (let x = 0; x <= 100; x += 1) {
       let y = (x === 0) ? 0 : (x === 100) ? 100 : (100 * x * b * (1 - a)) / (a * (1 - b) * (100 - x) + x * b * (1 - a));
-      let [px, py] = toPx(x, y);
-      x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      let pt = toPx(x, y);
+      if (x === 0) { ctx.moveTo(pt[0], pt[1]); } else { ctx.lineTo(pt[0], pt[1]); }
     }
     ctx.stroke();
 
-    // 2. Equilibrio Competitivo (Normalizando Py = 1)
     const p = (a * ya + b * yb) / ((1 - a) * xa + (1 - b) * xb);
     const mA = p * xa + ya;
     const xeA = (a * mA) / p;
     const yeA = (1 - a) * mA;
+    const xeB = 100 - xeA;
+    const yeB = 100 - yeA;
 
-    // 3. Recta Presupuestaria
     ctx.beginPath();
-    ctx.strokeStyle = '#94a3b8';
-    ctx.setLineDash([5, 5]);
-    ctx.lineWidth = 1.5;
-    let [x0, y0] = toPx(0, mA);
-    let [x1, y1] = toPx(100, mA - p * 100);
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(x1, y1);
+    ctx.strokeStyle = '#475569';
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1.8;
+    let p0 = toPx(0, mA);
+    let p1 = toPx(100, mA - p * 100);
+    ctx.moveTo(p0[0], p0[1]);
+    ctx.lineTo(p1[0], p1[1]);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // 4. Curvas de Indiferencia en Equilibrio
-    const uAe = Math.pow(xeA, a) * Math.pow(yeA, 1 - a);
-    const uBe = Math.pow(100 - xeA, b) * Math.pow(100 - yeA, 1 - b);
-
-    ctx.beginPath();
-    ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
-    ctx.lineWidth = 1.5;
-    for (let x = 1; x <= 100; x += 0.5) {
-      let y = Math.pow(uAe / Math.pow(x, a), 1 / (1 - a));
-      if (y <= 100) {
-        let [px, py] = toPx(x, y);
-        x === 1 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-      }
-    }
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
-    for (let xb_i = 1; xb_i <= 100; xb_i += 0.5) {
-      let yb_i = Math.pow(uBe / Math.pow(xb_i, b), 1 / (1 - b));
-      if (yb_i <= 100) {
-        let [px, py] = toPx(100 - xb_i, 100 - yb_i);
-        xb_i === 1 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-      }
-    }
-    ctx.stroke();
-
-    // 5. Puntos W y E*
-    const drawPoint = (x, y, color, label) => {
-      const [px, py] = toPx(x, y);
+    function plotIndiffA(u, dashed) {
       ctx.beginPath();
-      ctx.arc(px, py, 6, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText(label, px + 8, py - 8);
-    };
-    drawPoint(xa, ya, '#ef4444', `W (${xa}, ${ya})`);
-    drawPoint(xeA, yeA, '#2563eb', `E* (${xeA.toFixed(1)}, ${yeA.toFixed(1)})`);
+      ctx.strokeStyle = dashed ? 'rgba(37, 99, 235, 0.35)' : '#2563eb';
+      ctx.lineWidth = dashed ? 1.5 : 2.2;
+      if (dashed) { ctx.setLineDash([3, 3]); }
+      let started = false;
+      for (let x = 0.5; x <= 100; x += 0.5) {
+        let y = Math.pow(u / Math.pow(x, a), 1 / (1 - a));
+        if (y >= 0 && y <= 100) {
+          let pt = toPx(x, y);
+          if (!started) { ctx.moveTo(pt[0], pt[1]); started = true; } else { ctx.lineTo(pt[0], pt[1]); }
+        }
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
-    // 6. Resultados numéricos
+    function plotIndiffB(u, dashed) {
+      ctx.beginPath();
+      ctx.strokeStyle = dashed ? 'rgba(217, 119, 6, 0.35)' : '#d97706';
+      ctx.lineWidth = dashed ? 1.5 : 2.2;
+      if (dashed) { ctx.setLineDash([3, 3]); }
+      let started = false;
+      for (let xb_i = 0.5; xb_i <= 100; xb_i += 0.5) {
+        let yb_i = Math.pow(u / Math.pow(xb_i, b), 1 / (1 - b));
+        if (yb_i >= 0 && yb_i <= 100) {
+          let pt = toPx(100 - xb_i, 100 - yb_i);
+          if (!started) { ctx.moveTo(pt[0], pt[1]); started = true; } else { ctx.lineTo(pt[0], pt[1]); }
+        }
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
     const uAw = Math.pow(xa, a) * Math.pow(ya, 1 - a);
     const uBw = Math.pow(xb, b) * Math.pow(yb, 1 - b);
-    document.getElementById('stats').innerHTML = `
-      <strong>Precio relativo de equilibrio (P<sub>X</sub>/P<sub>Y</sub>):</strong> ${p.toFixed(2)}<br>
-      <strong>Utilidad Inicial (W):</strong> U<sub>A</sub> = ${uAw.toFixed(1)} | U<sub>B</sub> = ${uBw.toFixed(1)}<br>
-      <strong>Utilidad en Equilibrio (E*):</strong> U<sub>A</sub> = ${uAe.toFixed(1)} | U<sub>B</sub> = ${uBe.toFixed(1)}
-    `;
+    const uAe = Math.pow(xeA, a) * Math.pow(yeA, 1 - a);
+    const uBe = Math.pow(xeB, b) * Math.pow(yeB, 1 - b);
+
+    plotIndiffA(uAw, true);
+    plotIndiffB(uBw, true);
+    plotIndiffA(uAe, false);
+    plotIndiffB(uBe, false);
+
+    function drawPoint(x, y, color, label) {
+      const pt = toPx(x, y);
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], 6, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 12px system-ui, sans-serif';
+      ctx.textAlign = x > 70 ? 'right' : 'left';
+      const offsetX = x > 70 ? -10 : 10;
+      const offsetY = y > 85 ? 16 : -8;
+      ctx.fillText(label, pt[0] + offsetX, pt[1] + offsetY);
+    }
+
+    drawPoint(xa, ya, '#ef4444', 'W');
+    drawPoint(xeA, yeA, '#0f172a', 'E*');
+    ctx.restore();
+
+    const rmsAw = (a / (1 - a)) * (ya / xa);
+    const rmsBw = (b / (1 - b)) * (yb / xb);
+    const rmsAe = (a / (1 - a)) * (yeA / xeA);
+    const rmsBe = (b / (1 - b)) * (yeB / xeB);
+
+    document.getElementById('priceCard').innerHTML =
+      '<b>Precio Relativo de Equilibrio:</b> P<sub>X</sub> / P<sub>Y</sub> = <b>' + p.toFixed(2) + '</b> &nbsp;|&nbsp; ' +
+      '<b>Inverso:</b> P<sub>Y</sub> / P<sub>X</sub> = <b>' + (1 / p).toFixed(2) + '</b><br>' +
+      '<span style="font-size:0.78rem; color:#065f46;">(En equilibrio E*, la pendiente de la recta presupuestaria iguala ambas tasas marginales: RMS<sub>A</sub> = RMS<sub>B</sub> = P<sub>X</sub>/P<sub>Y</sub>)</span>';
+
+    document.getElementById('initialCard').innerHTML =
+      '<h3>Dotación Inicial (W) — <i>Ineficiente</i></h3>' +
+      '<b>Agente A:</b> (' + xa + ', ' + ya + ') &rarr; U<sub>A</sub> = <b>' + uAw.toFixed(1) + '</b> | RMS<sub>A</sub> = <b>' + rmsAw.toFixed(2) + '</b><br>' +
+      '<b>Agente B:</b> (' + xb + ', ' + yb + ') &rarr; U<sub>B</sub> = <b>' + uBw.toFixed(1) + '</b> | RMS<sub>B</sub> = <b>' + rmsBw.toFixed(2) + '</b>';
+
+    document.getElementById('eqCard').innerHTML =
+      '<h3>Equilibrio Competitivo (E*) — <i>Pareto Eficiente</i></h3>' +
+      '<b>Agente A:</b> (' + xeA.toFixed(1) + ', ' + yeA.toFixed(1) + ') &rarr; U<sub>A</sub> = <b>' + uAe.toFixed(1) + '</b> | RMS<sub>A</sub> = <b>' + rmsAe.toFixed(2) + '</b><br>' +
+      '<b>Agente B:</b> (' + xeB.toFixed(1) + ', ' + yeB.toFixed(1) + ') &rarr; U<sub>B</sub> = <b>' + uBe.toFixed(1) + '</b> | RMS<sub>B</sub> = <b>' + rmsBe.toFixed(2) + '</b>';
   }
-  inputs.forEach(el => el.addEventListener('input', draw));
+
+  inputs.forEach(function(el) { el.addEventListener('input', draw); });
   draw();
 </script>
 </body>
